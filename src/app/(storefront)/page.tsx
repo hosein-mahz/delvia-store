@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { connection } from "next/server";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
@@ -32,10 +33,21 @@ export default async function Home() {
           <div className="hero-actions"><Link className="button button-primary" href="/food">ورود به فروشگاه خوراکی <span>←</span></Link><a className="text-link" href="#verticals">کشف جهان {master.fa} <span>↓</span></a></div>
           <div className="hero-proof"><span className="proof-mark">✳</span><span>اصالت، کیفیت و انتخابی که می‌توانید به آن اعتماد کنید</span></div>
         </div>
-        <div className="hero-art" aria-label={`تصویر گرافیکی انتزاعی از انتخاب‌های ${master.fa}`} role="img">
-          <div className="hero-art-glow" /><div className="hero-art-ring ring-one" /><div className="hero-art-ring ring-two" />
-          <div className="hero-art-label"><span>THE CURATED LIFE</span><strong>{master.en}</strong><small>SELECTED WITH CARE</small></div>
-          <div className="hero-seal">{master.monogram || master.en.slice(0, 1)}<span>✳</span></div><div className="hero-art-caption">چیزهای خوب،<br />از سراسر جهان.</div>
+        <div className="hero-art">
+          <div className="hero-art-glow" aria-hidden="true" />
+          <div className="hero-art-ring ring-one" aria-hidden="true" />
+          <div className="hero-art-ring ring-two" aria-hidden="true" />
+          <div className="hero-motion-frame">
+            <Image
+              src="/motion/hero-logo.gif"
+              alt="Delvia monogram with a lotus flower"
+              width={438}
+              height={389}
+              unoptimized
+              className="hero-motion-image"
+            />
+          </div>
+          <span className="hero-art-caption" aria-hidden="true">FEEL GOOD · CHOOSE WELL</span>
         </div>
         <span className="hero-index">01 — 03</span>
       </section>

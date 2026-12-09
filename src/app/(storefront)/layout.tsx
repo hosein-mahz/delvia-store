@@ -7,8 +7,6 @@ import { CartProvider } from "@/components/cart-provider";
 export default async function StorefrontLayout({ children }: { children: ReactNode }) {
   const [brand, organization] = await Promise.all([getBrandConfig(), getOrganizationSchema()]);
   const brandVars = {
-    "--primary": brand.colors.primary,
-    "--accent": brand.colors.accent,
     "--background": brand.colors.background,
     "--foreground": brand.colors.foreground,
   } as CSSProperties;

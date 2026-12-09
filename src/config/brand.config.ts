@@ -97,8 +97,8 @@ export const BRAND_CONFIG: BrandConfig = {
     },
   },
   colors: {
-    primary: "oklch(0.46 0.17 330)",
-    accent: "oklch(0.79 0.145 76)",
+    primary: "oklch(0.3647 0.1350 319.05)",
+    accent: "oklch(0.7665 0.1387 91.06)",
     background: "oklch(0.98 0.012 85)",
     foreground: "oklch(0.23 0.02 30)",
   },

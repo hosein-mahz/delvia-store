@@ -5,12 +5,15 @@ import { getBrandProfile } from "@/lib/get-brand";
 import { CartLink } from "@/components/cart-link";
 import { auth } from "@/auth";
 
-function Wordmark({ brand }: { brand: Awaited<ReturnType<typeof getBrandProfile>> }) {
-  const logo = brand.logoDark || brand.logoLight;
-  return <>
-    {logo && <Image src={logo} alt="" width={42} height={42} unoptimized className="wordmark-logo" />}
-    <span className="wordmark-fa">{brand.fa}</span><span className="wordmark-en">{brand.en}</span>
-  </>;
+function Wordmark({ footer = false }: { footer?: boolean }) {
+  return <Image
+    src="/brand/logo-full.png"
+    alt="Delvia — Feel Good, Choose Well"
+    width={1600}
+    height={1600}
+    sizes={footer ? "96px" : "(max-width: 760px) 56px, 72px"}
+    className="site-logo"
+  />;
 }
 
 export async function Header() {
@@ -18,7 +21,7 @@ export async function Header() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link href="/" className="wordmark" aria-label={`${master.fa} ${master.en}`}><Wordmark brand={master} /></Link>
+        <Link href="/" className="wordmark" aria-label={`${master.fa} ${master.en}`}><Wordmark /></Link>
         <nav className="primary-nav" aria-label="ناوبری اصلی">
           <Link className="nav-active" href="/food">خوراکی</Link>
           <span className="nav-disabled">پوشاک <small>به‌زودی</small></span>
@@ -40,7 +43,7 @@ export async function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-inner">
-        <div className="footer-brand"><Link href="/" className="wordmark"><Wordmark brand={master} /></Link><p>جهانی از انتخاب‌های خاص، با اطمینان {master.fa}.</p></div>
+        <div className="footer-brand"><Link href="/" className="wordmark"><Wordmark footer /></Link><p>جهانی از انتخاب‌های خاص، با اطمینان {master.fa}.</p></div>
         <nav className="footer-links" aria-label="پیوندهای راهنما"><Link href="/#about">درباره ما</Link><Link href="/#contact">تماس با ما</Link><Link href="/#terms">قوانین و مقررات</Link><Link href="/#privacy">حریم خصوصی</Link></nav>
         <div className="trust-badges"><span>✓ اصالت کالا</span><span>↗ ارسال امن</span><span>◷ پشتیبانی ۲۴/۷</span></div>
         <p className="copyright">© {currentYear} {master.fa} — تمامی حقوق محفوظ است.</p>

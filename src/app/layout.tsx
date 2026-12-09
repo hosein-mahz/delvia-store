@@ -14,6 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = master.lockupFa || `${master.fa} / ${master.en}`;
   return {
     metadataBase: new URL(siteUrl),
+    icons: {
+      icon: [{ url: "/brand/logo-monogram.png", type: "image/png" }],
+      shortcut: [{ url: "/brand/logo-monogram.png", type: "image/png" }],
+      apple: [{ url: "/brand/logo-monogram.png", type: "image/png" }],
+    },
     alternates: { canonical: "/" },
     applicationName: master.en,
     title: { default: `${title} — سبک زندگی منتخب`, template: `%s | ${master.fa}` },
