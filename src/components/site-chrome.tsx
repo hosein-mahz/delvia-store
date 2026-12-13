@@ -44,7 +44,7 @@ export async function Footer() {
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand"><Link href="/" className="wordmark"><Wordmark footer /></Link><p>جهانی از انتخاب‌های خاص، با اطمینان {master.fa}.</p></div>
-        <nav className="footer-links" aria-label="پیوندهای راهنما"><Link href="/#about">درباره ما</Link><Link href="/#contact">تماس با ما</Link><Link href="/#terms">قوانین و مقررات</Link><Link href="/#privacy">حریم خصوصی</Link></nav>
+        <nav className="footer-links" aria-label="پیوندهای راهنما"><Link href="/about">درباره ما</Link><Link href="/contact">تماس با ما</Link><Link href="/terms">قوانین و مقررات</Link><Link href="/terms#privacy">حریم خصوصی</Link></nav>
         <div className="trust-badges"><span>✓ اصالت کالا</span><span>↗ ارسال امن</span><span>◷ پشتیبانی ۲۴/۷</span></div>
         <p className="copyright">© {currentYear} {master.fa} — تمامی حقوق محفوظ است.</p>
       </div>

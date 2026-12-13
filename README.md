@@ -102,6 +102,30 @@ See `.env.example` for documented values:
 - `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` — optional local owner account overrides.
 - `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` — optional payment integration values.
 
+## Internal admin API
+
+Private admin endpoints require `x-api-key: <DELVIA_ADMIN_API_KEY>`. The key is read only from the server environment; requests are rejected if it is missing or the environment variable is unset.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/admin/categories` | List active categories. |
+| `POST` | `/api/admin/upload` | Upload a JPEG, PNG, WebP, GIF, or AVIF image as `multipart/form-data` using the `file` field (maximum 10 MB). Files are saved under `public/uploads/products/`. |
+| `GET` | `/api/admin/products` | List/filter products; supports `q`, `categoryId`, `vertical`, `status`, `page`, and `limit` query parameters. |
+| `POST` | `/api/admin/products` | Create a product. Required fields: `faName`, `enName`, `slug`, `price`, `stock`, `categoryId`, and `vertical`. Optional fields include `brandName` and `images` (URL array). New API products are always created as inactive drafts. |
+| `PATCH` | `/api/admin/products/:id/publish` | Explicitly publish a product. This is separate from creation. |
+
+The product status and `brandName` fields are part of the Prisma schema. After reviewing the schema change, apply it to the local database before using these routes. Do not publish products except by explicitly calling the publish endpoint.
+
+### API smoke test
+
+Start the app with `npm run dev` in one terminal. Set `DELVIA_ADMIN_API_KEY` in the ignored local `.env`, then run this from the repository root in another terminal (Node 20.9+):
+
+```bash
+node --env-file=.env scripts/smoke-admin-api.mjs
+```
+
+The script calls `GET /api/admin/categories` and prints the JSON response. To use a different local API origin, set `DELVIA_ADMIN_API_BASE_URL` before running it.
+
 ## Local-only scope
 
 This project setup does not deploy the application, configure a domain, connect a hosting provider, or modify DNS. Keep local credentials in `.env`, which should remain untracked.

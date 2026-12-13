@@ -20,7 +20,7 @@ export const foodCategories = () => withStoreFallback(
 
 export const foodProducts = (take?: number) => withStoreFallback(
   () => prisma.product.findMany({
-    where: { vertical: "food", isActive: true },
+    where: { vertical: "food", isActive: true, status: "PUBLISHED" },
     include: { category: true },
     orderBy: { createdAt: "desc" },
     ...(take ? { take } : {}),
@@ -35,7 +35,7 @@ export const foodCategoryBySlug = (slug: string) => withStoreFallback(
 
 export const foodProductBySlug = (categoryId: string, slug: string) => withStoreFallback(
   () => prisma.product.findFirst({
-    where: { vertical: "food", isActive: true, categoryId, slug },
+    where: { vertical: "food", isActive: true, status: "PUBLISHED", categoryId, slug },
     include: { category: true },
   }),
   null,
@@ -43,7 +43,7 @@ export const foodProductBySlug = (categoryId: string, slug: string) => withStore
 
 export const foodProductsInCategory = (categoryId: string, excludeId?: string, take?: number) => withStoreFallback(
   () => prisma.product.findMany({
-    where: { vertical: "food", isActive: true, categoryId, ...(excludeId ? { id: { not: excludeId } } : {}) },
+    where: { vertical: "food", isActive: true, status: "PUBLISHED", categoryId, ...(excludeId ? { id: { not: excludeId } } : {}) },
     include: { category: true },
     orderBy: { createdAt: "desc" },
     ...(take ? { take } : {}),

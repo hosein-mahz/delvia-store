@@ -20,7 +20,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
   const image = productImage(product.imagesJson);
   return (
     <article className="product-card">
-      <Link href={`/food/${product.category.slug}/${product.slug}`} className="product-card-link">
+      <Link href={`/${product.vertical}/${product.category.slug}/${product.slug}`} className="product-card-link">
         <div className={`product-visual${image ? " has-image" : ""}`}>
           {image ? <Image src={image} alt={product.faName} fill unoptimized sizes="(max-width: 760px) 46vw, (max-width: 1024px) 30vw, 18rem" style={{ objectFit: "cover" }} /> : <span className="product-orb" aria-hidden="true">✳</span>}
           <span className="product-tag">انتخاب دلویا</span>

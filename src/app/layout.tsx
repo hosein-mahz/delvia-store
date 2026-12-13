@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Montserrat, Playfair_Display, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import "./loading.css";
 import "./cart-checkout.css";
@@ -8,6 +9,25 @@ import "./account.css";
 import "./account-phase9.css";
 import "./(admin)/admin/admin.css";
 import { getBrandConfig, getPublicSiteUrl } from "@/lib/get-brand";
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-playfair",
+  display: "swap",
+});
+const montserrat = Montserrat({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-montserrat",
+  display: "swap",
+});
+const vazirmatn = Vazirmatn({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-vazirmatn",
+  display: "swap",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const [{ master }, siteUrl] = await Promise.all([getBrandConfig(), getPublicSiteUrl()]);
@@ -28,5 +48,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
-  return <html lang="fa" dir="rtl"><body>{children}</body></html>;
+  const fontVariables = `${playfairDisplay.variable} ${montserrat.variable} ${vazirmatn.variable}`;
+  return <html lang="fa" dir="rtl" className={fontVariables}><body>{children}</body></html>;
 }

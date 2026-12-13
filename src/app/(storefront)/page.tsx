@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { foodProducts } from "@/lib/store";
 import { getBrandConfig } from "@/lib/get-brand";
+import { prisma } from "@/lib/prisma";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { master } = await getBrandConfig();
@@ -14,15 +15,29 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const verticals = [
-  { title: "خوراکی", en: "FOOD", href: "/food", active: true, number: "01", note: "دنیایی از طعم‌های اصیل" },
-  { title: "پوشاک", en: "APPAREL", href: "#coming-soon", active: false, number: "02", note: "در حال آماده‌سازی" },
-  { title: "آرایشی", en: "BEAUTY", href: "#coming-soon", active: false, number: "03", note: "در حال آماده‌سازی" },
-];
-
 export default async function Home() {
   await connection();
-  const [products, { master }] = await Promise.all([foodProducts(6), getBrandConfig()]);
+  const [products, { master }, beautyCategory] = await Promise.all([
+    foodProducts(6),
+    getBrandConfig(),
+    prisma.category.findFirst({
+      where: { vertical: "beauty", isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { faName: "asc" }],
+      select: { slug: true, faName: true },
+    }),
+  ]);
+  const verticals = [
+    { title: "خوراکی", en: "FOOD", href: "/food", active: true, number: "01", note: "دنیایی از طعم‌های اصیل" },
+    { title: "پوشاک", en: "APPAREL", href: "#coming-soon", active: false, number: "02", note: "در حال آماده‌سازی" },
+    {
+      title: "آرایشی",
+      en: "BEAUTY",
+      href: beautyCategory ? `/beauty/${beautyCategory.slug}` : "#coming-soon",
+      active: Boolean(beautyCategory),
+      number: "03",
+      note: beautyCategory?.faName ?? "در حال آماده‌سازی",
+    },
+  ];
   return (
     <main>
       <section className="hero-wrap page-width">
@@ -34,9 +49,6 @@ export default async function Home() {
           <div className="hero-proof"><span className="proof-mark">✳</span><span>اصالت، کیفیت و انتخابی که می‌توانید به آن اعتماد کنید</span></div>
         </div>
         <div className="hero-art">
-          <div className="hero-art-glow" aria-hidden="true" />
-          <div className="hero-art-ring ring-one" aria-hidden="true" />
-          <div className="hero-art-ring ring-two" aria-hidden="true" />
           <div className="hero-motion-frame">
             <Image
               src="/motion/hero-logo.gif"
@@ -76,7 +88,6 @@ export default async function Home() {
       </section>
 
       <section className="editorial-section page-width"><div className="editorial-art"><div className="editorial-stamp">A NOTE<br />ON TASTE</div><span className="editorial-art-caption">DISCOVER / ENJOY / REPEAT</span></div><div className="editorial-copy"><p className="eyebrow">راهنمای انتخاب</p><h2>هر انتخاب،<br /><em>شروع یک کشف.</em></h2><p>{master.fa} فقط یک فروشگاه نیست؛ نقطه شروعی‌ست برای کشف طعم‌ها، برندها و جزئیاتی که روزمرگی را به تجربه‌ای دلنشین‌تر تبدیل می‌کنند. با راهنماهای ما، انتخاب بعدی‌تان را آگاهانه‌تر انجام دهید.</p><Link className="button button-outline" href="/food">دیدن انتخاب‌های خوراکی <span>←</span></Link></div></section>
-      <div id="contact" className="sr-only">راه‌های ارتباط با {master.fa} به‌زودی اعلام می‌شود.</div><div id="terms" className="sr-only">قوانین و مقررات فروشگاه.</div><div id="privacy" className="sr-only">سیاست حفظ حریم خصوصی.</div>
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Prisma } from "@prisma/client";
+import { productDataFromInput, productSchema, validateProductCategory } from "@/lib/product-validation";
 
 async function requireAdmin() {
   const session = await auth();
@@ -15,14 +16,6 @@ async function requireAdmin() {
   return session.user;
 }
 const idOrEmpty = z.string().trim().optional().default("");
-const productSchema = z.object({
-  id: idOrEmpty, faName: z.string().trim().min(1), enName: z.string().trim().min(1), slug: z.string().trim().min(1).regex(/^[a-z0-9-]+$/),
-  descriptionFa: z.string().trim().default(""), descriptionEn: z.string().trim().default(""), price: z.coerce.number().nonnegative(),
-  compareAtPrice: z.union([z.literal(""), z.coerce.number().nonnegative()]).optional(), stock: z.coerce.number().int().nonnegative(),
-  categoryId: z.string().min(1), vertical: z.enum(["food", "apparel", "beauty"]), originCountry: z.string().trim().default(""),
-  dietaryAttributes: z.string().default(""), shelfLife: z.string().trim().default(""), shippingRestrictions: z.string().trim().default(""),
-  perceivedValueNotes: z.string().trim().default(""), targetCustomerPsychology: z.string().trim().default(""), salesAngle: z.string().trim().default(""), images: z.string().default(""), isActive: z.string().optional(),
-});
 const categorySchema = z.object({ id: idOrEmpty, faName: z.string().trim().min(1), enName: z.string().trim().min(1), slug: z.string().min(1).regex(/^[a-z0-9-]+$/), vertical: z.enum(["food", "apparel", "beauty"]), parentId: z.string().optional().default(""), descriptionFa: z.string().trim().default(""), isActive: z.string().optional() });
 const discountSchema = z.object({ id: idOrEmpty, code: z.string().trim().default(""), type: z.enum(["PERCENTAGE", "FIXED"]), value: z.coerce.number().positive(), productId: z.string().default(""), categoryId: z.string().default(""), startsAt: z.string().default(""), endsAt: z.string().default(""), isActive: z.string().optional() }).refine((v) => !(v.productId && v.categoryId), { message: "انتخاب محصول یا دسته‌بندی، فقط یکی مجاز است" });
 const brandFields = z.object({ faName: z.string().trim().min(1), enName: z.string().trim().min(1), pronunciationFa: z.string().trim().default(""), pronunciationEn: z.string().trim().default(""), prefixFa: z.string().trim().default(""), prefixEn: z.string().trim().default(""), taglineFa: z.string().trim().default(""), taglineEn: z.string().trim().default(""), primary: z.string().trim().default(""), accent: z.string().trim().default(""), background: z.string().trim().default(""), foreground: z.string().trim().default("") });
@@ -36,11 +29,8 @@ export async function saveProduct(data: FormData) {
   const parsed = productSchema.safeParse(entries(data));
   if (!parsed.success) throw new Error(parsed.error.issues[0]?.message || "اطلاعات محصول معتبر نیست.");
   const v = parsed.data;
-  const category = await prisma.category.findUnique({ where: { id: v.categoryId }, select: { vertical: true, isActive: true } });
-  if (!category || category.vertical !== v.vertical) throw new Error("دسته‌بندی باید به همان خط محصول تعلق داشته باشد.");
-  if (!category.isActive) throw new Error("امکان افزودن محصول به دسته‌بندی غیرفعال نیست.");
-  const images = v.images.split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
-  const payload: Prisma.ProductUncheckedCreateInput = { faName: v.faName, enName: v.enName, slug: v.slug, descriptionFa: v.descriptionFa || v.faName, descriptionEn: v.descriptionEn || v.enName, price: v.price, compareAtPrice: v.compareAtPrice === "" || v.compareAtPrice == null ? null : v.compareAtPrice, stock: v.stock, categoryId: v.categoryId, vertical: v.vertical, originCountry: nullable(v.originCountry), dietaryAttributes: v.dietaryAttributes.split(",").map((s) => s.trim()).filter(Boolean), shelfLife: nullable(v.shelfLife), shippingRestrictions: nullable(v.shippingRestrictions), perceivedValueNotes: nullable(v.perceivedValueNotes), targetCustomerPsychology: nullable(v.targetCustomerPsychology), salesAngle: nullable(v.salesAngle), imagesJson: images, isActive: v.isActive === "on" };
+  await validateProductCategory(v.categoryId, v.vertical);
+  const payload: Prisma.ProductUncheckedCreateInput = productDataFromInput(v);
   if (v.id) await prisma.product.update({ where: { id: v.id }, data: payload });
   else await prisma.product.create({ data: payload });
   revalidateAdmin("/admin", "/admin/products", "/food");

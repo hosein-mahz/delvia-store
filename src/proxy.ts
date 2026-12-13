@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import NextAuth from "next-auth";
 import { authConfig } from "@/auth.config";
+import { hasValidAdminApiKey } from "@/lib/admin-api-key";
 
 const { auth } = NextAuth(authConfig);
 
@@ -14,8 +15,10 @@ export default auth((request) => {
   const authorizedAdmin = Boolean(user?.id && user.role && ["OWNER", "ADMIN"].includes(user.role));
   const authorizedCustomer = Boolean(user?.id && user.role === "CUSTOMER");
 
-  if ((isAdminPage || isAdminApi) && !authorizedAdmin) {
-    if (isAdminApi) return NextResponse.json({ error: "Not Found" }, { status: 404 });
+  if (isAdminApi && !hasValidAdminApiKey(request)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (isAdminPage && !authorizedAdmin) {
     const loginUrl = new URL("/login", request.nextUrl.origin);
     loginUrl.searchParams.set("callbackUrl", path + request.nextUrl.search);
     return NextResponse.redirect(loginUrl);

@@ -85,7 +85,7 @@ async function findValidDiscount(code: string, now: Date) {
 
 async function loadProducts(lines: CartLine[]) {
   const products = await prisma.product.findMany({
-    where: { id: { in: lines.map((line) => line.productId) }, isActive: true },
+    where: { id: { in: lines.map((line) => line.productId) }, isActive: true, status: "PUBLISHED" },
     select: { id: true, faName: true, price: true, stock: true, categoryId: true, vertical: true },
   });
   if (products.length !== lines.length) throw new Error("یک یا چند محصول دیگر در دسترس نیست. سبد خرید را تازه کنید.");
@@ -163,7 +163,7 @@ export async function placeOrder(_previous: CheckoutActionState, formData: FormD
   try {
     const orderNumber = await prisma.$transaction(async (tx) => {
       const products = await tx.product.findMany({
-        where: { id: { in: lines.map((line) => line.productId) }, isActive: true },
+        where: { id: { in: lines.map((line) => line.productId) }, isActive: true, status: "PUBLISHED" },
         select: { id: true, faName: true, price: true, stock: true, categoryId: true, vertical: true },
       });
       if (products.length !== lines.length) throw new Error("یک یا چند محصول دیگر در دسترس نیست. سبد خرید را بررسی کنید.");
@@ -193,7 +193,7 @@ export async function placeOrder(_previous: CheckoutActionState, formData: FormD
       if (discount && quote.discount.lte(0)) throw new Error("این کد تخفیف برای محصولات سبد شما قابل استفاده نیست.");
       for (const line of lines) {
         const updated = await tx.product.updateMany({
-          where: { id: line.productId, isActive: true, stock: { gte: line.quantity } },
+          where: { id: line.productId, isActive: true, status: "PUBLISHED", stock: { gte: line.quantity } },
           data: { stock: { decrement: line.quantity } },
         });
         if (updated.count !== 1) throw new Error("موجودی یکی از محصولات همین حالا تغییر کرده است. سبد خرید را بررسی کنید.");
