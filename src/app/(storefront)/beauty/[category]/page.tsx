@@ -30,6 +30,7 @@ export default async function BeautyCategoryPage({ params }: RouteProps) {
 
   const products = await prisma.product.findMany({
     where: { vertical: "beauty", categoryId: category.id, isActive: true, status: "PUBLISHED" },
+    include: { category: true },
     orderBy: { createdAt: "desc" },
   });
 
